@@ -1,0 +1,69 @@
+version: '3.8'
+
+services:
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: syntara_db
+    restart: always
+    environment:
+      POSTGRES_DB: syntara
+      POSTGRES_USER: syntara
+      POSTGRES_PASSWORD: syntara123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    container_name: syntara_redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ./backend
+    container_name: syntara_backend
+    restart: always
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: syntara
+      DB_USER: syntara
+      DB_PASSWORD: syntara123
+      DATABASE_URL: postgresql://syntara:syntara123@postgres:5432/syntara
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: syntara_secure_key_2026_random
+      PORT: 5000
+      FRONTEND_URL: http://localhost:3000
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    container_name: syntara_frontend
+   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+volumes:
+  postgres_data:
